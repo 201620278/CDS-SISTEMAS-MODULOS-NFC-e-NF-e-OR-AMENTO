@@ -1,0 +1,889 @@
+.pdv-profissional {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 28px);
+  min-height: 0;
+  background: #f3f5f7;
+  padding: 8px;
+  color: #1f2937;
+  box-sizing: border-box;
+  max-width: 100vw;
+  overflow: hidden;
+}
+
+.pdv-topo {
+  background: #111827;
+  color: white;
+  padding: 10px 16px;
+  border-radius: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.15);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.pdv-topo-central-label {
+  display: none;
+}
+
+.pdv-topo h1 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.pdv-topo span {
+  font-size: 12px;
+  opacity: .9;
+}
+
+.pdv-status {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+#operadorPdv {
+  font-size: 12px;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.caixa-aberto {
+  background: #16a34a;
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-weight: bold;
+}
+
+.caixa-fechado {
+  background: #dc2626;
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-weight: bold;
+  animation: pulse-vermelho 1.5s infinite;
+}
+
+@keyframes pulse-vermelho {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+/* Botão de fechamento de caixa */
+.btn-fechamento-caixa {
+  background: #f59e0b;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s;
+}
+
+.btn-fechamento-caixa:hover {
+  background: #d97706;
+  transform: translateY(-1px);
+}
+
+.btn-fechamento-caixa:active {
+  transform: translateY(0);
+}
+
+.btn-fechamento-caixa i {
+  font-size: 14px;
+}
+
+.pdv-grid,
+.pdv-layout-principal,
+.pdv-corpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  gap: 10px;
+  max-width: 100%;
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
+}
+
+.pdv-col-esquerda {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  min-width: 0;
+}
+
+.pdv-card {
+  background: white;
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-shadow: 0 4px 18px rgba(0,0,0,.08);
+  border: 1px solid #e5e7eb;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.pdv-resumo.pdv-card {
+  padding: 12px;
+}
+
+/* Cards laterais fixos (sticky) */
+.pdv-resumo {
+  position: relative;
+  align-self: stretch;
+  max-height: none;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Scrollbar estilizada para os cards */
+.pdv-busca::-webkit-scrollbar,
+.pdv-resumo::-webkit-scrollbar {
+  width: 6px;
+}
+
+.pdv-busca::-webkit-scrollbar-track,
+.pdv-resumo::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.pdv-busca::-webkit-scrollbar-thumb,
+.pdv-resumo::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+.pdv-card h2 {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+
+.pdv-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pdv-busca-topo {
+  flex-shrink: 0;
+  margin-bottom: 0;
+}
+
+.pdv-busca-label {
+  display: block;
+  font-weight: 600;
+  font-size: 13px;
+  color: #475569;
+  margin-bottom: 6px;
+}
+
+.pdv-busca-linha {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.pdv-busca-linha input {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 15px;
+  margin-bottom: 0;
+  height: 42px;
+  min-height: 42px;
+}
+
+.pdv-busca-linha button {
+  flex: 0 0 auto;
+  min-width: 108px;
+  height: 42px;
+  padding: 0 16px;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pdv-busca-linha button:hover {
+  background: #1d4ed8;
+}
+
+.lista-produtos-dropdown {
+  margin-top: 6px;
+  max-height: 140px;
+  overflow-y: auto;
+}
+
+.btn-calc-topo {
+  background: #374151;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-calc-topo:hover {
+  background: #4b5563;
+}
+
+.pdv-itens {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.pdv-itens-scroll {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+}
+
+.pdv-itens .col-qtd { width: 90px; }
+.pdv-itens .col-un { width: 52px; text-align: center; }
+.pdv-itens .col-unit { width: 100px; }
+.pdv-itens .col-desc { width: 80px; }
+.pdv-itens .col-total { width: 110px; text-align: right; white-space: nowrap; }
+.pdv-itens .col-acao { width: 48px; }
+.pdv-itens .col-produto { min-width: 160px; font-size: 15px; }
+
+.pdv-unidade-badge {
+  display: inline-block;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+
+.pdv-produto-nome {
+  font-weight: 600;
+  color: #1e293b;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.pdv-total-linha {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.pdv-resumo-titulo {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #334155;
+  margin-bottom: 4px;
+}
+
+.pdv-resumo > * {
+  flex-shrink: 0;
+  margin-bottom: 6px;
+}
+
+.linha-resumo-input input {
+  max-width: 120px;
+  margin-bottom: 0;
+}
+
+.total-pdv {
+  background: #0f172a;
+  color: white;
+  padding: 12px 14px;
+  border-radius: 12px;
+  margin: 8px 0;
+  text-align: center;
+}
+
+.total-pdv span {
+  display: block;
+  font-size: 12px;
+  opacity: .75;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+
+.total-pdv strong {
+  display: block;
+  font-size: 1.85rem;
+  margin-top: 4px;
+  line-height: 1.1;
+}
+
+.btn-finalizar {
+  width: 100%;
+  background: #16a34a;
+  color: white;
+  font-size: 15px;
+  margin-top: auto;
+  padding: 12px 14px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-weight: 800;
+  box-shadow: 0 6px 20px rgba(22, 163, 74, 0.35);
+}
+
+.btn-finalizar:hover {
+  background: #15803d;
+}
+
+.btn-finalizar-icone {
+  font-size: 1.5rem;
+}
+
+.btn-finalizar-textos {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+}
+
+.btn-finalizar-titulo {
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+}
+
+.btn-finalizar-sub {
+  font-size: 0.8rem;
+  opacity: 0.85;
+  font-weight: 600;
+}
+
+.pdv-atalho-chip {
+  display: inline-block;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pdv-calc-flutuante {
+  position: fixed;
+  top: 72px;
+  right: 24px;
+  width: 280px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 16px 48px rgba(0,0,0,.18);
+  border: 1px solid #e5e7eb;
+  z-index: 10050;
+  overflow: hidden;
+}
+
+.pdv-calc-flutuante-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: #374151;
+  color: #fff;
+}
+
+.pdv-calc-fechar {
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pdv-calc-flutuante .pdv-calculadora {
+  margin-top: 0;
+  padding: 12px;
+  border-top: none;
+}
+
+.pdv-cliente-sugestoes {
+  position: relative;
+  z-index: 9999;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.cliente-prazo-nome {
+  font-size: 0.8rem;
+}
+
+.btn-remover-cliente-prazo {
+  margin-left: auto;
+  padding: 0 4px;
+  font-size: 0.7rem;
+  background: #dc3545;
+  color: #fff;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.pdv-busca input,
+.pdv-resumo input,
+.pdv-resumo select {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 14px;
+  margin-bottom: 8px;
+  height: 40px;
+}
+
+.pdv-busca button,
+.btn-cancelar,
+.btn-secundario {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.pdv-busca button {
+  width: 100%;
+  background: #2563eb;
+  color: white;
+  margin-top: 0;
+}
+
+.lista-produtos {
+  margin-top: 12px;
+  max-height: 430px;
+  overflow-y: auto;
+}
+
+.produto-item-pdv {
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.produto-item-pdv:hover {
+  background: #eff6ff;
+  border-color: #2563eb;
+}
+
+.produto-item-pdv strong {
+  display: block;
+}
+
+.produto-item-pdv span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.pdv-itens table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 0;
+}
+
+.pdv-itens th {
+  background: #f1f5f9;
+  padding: 8px 10px;
+  text-align: left;
+  font-size: 13px;
+}
+
+.pdv-itens td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 13px;
+}
+
+.vazio {
+  color: #64748b;
+  text-align: center;
+}
+
+.linha-resumo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  gap: 8px;
+  min-height: 32px;
+}
+
+.linha-resumo input {
+  max-width: 130px;
+  margin-bottom: 0;
+}
+
+.pdv-resumo label {
+  font-weight: bold;
+  display: block;
+  margin-bottom: 4px;
+  margin-top: 4px;
+  flex-shrink: 0;
+  font-size: 14px;
+}
+
+.btn-cancelar {
+  width: 100%;
+  background: #dc2626;
+  color: white;
+  margin-top: 6px;
+  padding: 8px;
+  font-size: 14px;
+}
+
+.btn-secundario {
+  background: #e5e7eb;
+  color: #111827;
+}
+
+.pdv-atalhos {
+  flex-shrink: 0;
+  margin-top: 8px;
+  background: white;
+  padding: 8px 12px;
+  border-radius: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(0,0,0,.06);
+}
+
+@media (max-width: 1100px) {
+  .pdv-grid,
+  .pdv-layout-principal,
+  .pdv-corpo {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  .pdv-profissional {
+    height: auto;
+    min-height: 100vh;
+    overflow: auto;
+  }
+
+  .pdv-resumo {
+    position: static;
+    max-height: none;
+  }
+
+  .pdv-busca-linha {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pdv-busca-linha button {
+    width: 100%;
+  }
+
+  .pdv-topo {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
+
+/* Troco destacado */
+#trocoPDV {
+  color: #16a34a;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+/* Garantir que o card de resumo não estoure */
+.pdv-resumo {
+  box-sizing: border-box;
+}
+
+/* PDV Fullscreen Mode */
+.pdv-fullscreen {
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  box-sizing: border-box;
+  max-width: 100vw;
+  overflow: hidden;
+}
+
+body.pdv-mode {
+  overflow: hidden;
+}
+
+body.pdv-mode #page-content {
+  padding: 0 !important;
+  margin: 0 !important;
+  height: calc(100vh - 28px);
+  overflow: hidden;
+}
+
+body.pdv-mode > footer {
+  display: none !important;
+}
+
+.pdv-fullscreen .pdv-topo {
+  margin-bottom: 8px;
+  border-radius: 12px;
+}
+
+.pdv-header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.btn-menu-pdv {
+  background: rgba(255,255,255,0.15);
+  border: none;
+  color: white;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+
+.btn-menu-pdv:hover {
+  background: rgba(255,255,255,0.25);
+}
+
+body.pdv-mode #sidebar {
+  display: none !important;
+}
+
+body.pdv-mode main {
+  margin-left: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+body.pdv-mode .container-fluid > .row {
+  margin: 0;
+}
+
+body.pdv-mode main.col-md-10,
+body.pdv-mode main.col-lg-10 {
+  flex: 0 0 100% !important;
+  max-width: 100% !important;
+}
+
+/* Mostrar sidebar quando menu estiver aberto no PDV */
+body.pdv-mode.menu-open #sidebar {
+  display: block !important;
+  position: fixed;
+  z-index: 10000;
+  width: 260px;
+  height: 100vh;
+}
+
+/* Overlay só funciona quando PDV está ativo */
+body.pdv-mode.menu-open::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 9999;
+  pointer-events: auto; /* Só bloqueia quando menu está aberto no PDV */
+}
+
+/* Garantir que overlay não fique preso fora do PDV */
+body:not(.pdv-mode)::before {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* Calculadora PDV */
+.pdv-calculadora {
+  margin-top: 16px;
+  padding-top: 20px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.pdv-calculadora h3 {
+  margin: 0 0 10px 0;
+  font-size: 14px;
+  color: #6b7280;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.calc-display {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: right;
+  margin-bottom: 10px;
+  min-height: 42px;
+  word-break: break-all;
+}
+
+.calc-botoes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.calc-btn {
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 12px 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  color: #1e293b;
+}
+
+.calc-btn:hover {
+  background: #e2e8f0;
+  transform: translateY(-1px);
+}
+
+.calc-btn:active {
+  transform: translateY(0);
+}
+
+.calc-op {
+  background: #dbeafe;
+  color: #1d4ed8;
+  border-color: #bfdbfe;
+}
+
+.calc-op:hover {
+  background: #bfdbfe;
+}
+
+.calc-clear {
+  background: #fee2e2;
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+.calc-clear:hover {
+  background: #fecaca;
+}
+
+.calc-igual {
+  background: #16a34a;
+  color: white;
+  border-color: #16a34a;
+  grid-column: span 4;
+  margin-top: 12px;
+}
+
+.calc-igual:hover {
+  background: #15803d;
+}
+
+/* CSS Profissional para Botões de Pagamento PDV */
+.btnPagamentoPDV {
+  height: 150px;
+  border-radius: 20px !important;
+  border: none !important;
+  transition: all .2s ease;
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.08);
+}
+
+.btnPagamentoPDV:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(0,0,0,.15);
+}
+
+.btnPagamentoPDV .atalho {
+  font-size: .9rem;
+  opacity: .7;
+}
+
+.btnPagamentoPDV .titulo {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+
+/* =====================================================
+   MODO FISCAL F12 - FAIXA VISUAL E FINALIZAÇÃO NFC-e
+   ===================================================== */
+.faixa-sistema-fiscal {
+  background: #16a34a;
+  color: #ffffff;
+  text-align: center;
+  padding: 5px 12px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  border-radius: 10px 10px 0 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,.1);
+  border: 2px solid #16a34a;
+  border-bottom: 0;
+  flex-shrink: 0;
+}
+
+.faixa-sistema-fiscal span {
+  color: #dc2626;
+  background: #ffffff;
+  padding: 3px 16px;
+  border-radius: 999px;
+  font-weight: 900;
+}
+
+body.modo-fiscal-ativo .pdv-topo {
+  border: 2px solid #16a34a;
+  border-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+body.modo-fiscal-ativo #btnFinalizarVendaPdv {
+  background: #16a34a !important;
+}
