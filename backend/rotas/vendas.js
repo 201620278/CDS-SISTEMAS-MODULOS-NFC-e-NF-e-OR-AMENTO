@@ -10,6 +10,7 @@
   const tefFluxoPagamento = require('../services/tef/tefFluxoPagamento');
   const tefConfigService = require('../services/tef/tefConfigService');
   const lotesService = require('../services/lotesService');
+  const { normalizarTipoVendaItem } = require('../services/vendaUnidadeHelpers');
   const {
     normalizarItemFiscal,
     separarItensFiscalNaoFiscal,
@@ -17,7 +18,8 @@
   } = require('../services/fiscalNaoFiscalService');
   const { distribuirPagamentos } = require('../services/DistribuidorPagamento');
   const {
-    distribuirQuantidadeVenda
+    distribuirQuantidadeVenda,
+    distribuirItemVenda
   } = require('../services/distribuidorEstoqueVenda');
   const { cancelarFiscal } = require('../services/tef/ReversaoFiscal');
   const { resolverQuantidadesVendaItem, calcularDevolucaoVendaFiscalPrimeiro } = require('../services/estoqueFiscalService');
@@ -1020,8 +1022,8 @@ justificativa: ${justificativa.trim()}
           });
         }
 
-        const resultado = distribuirQuantidadeVenda(
-          Number(item.quantidade || 0),
+        const resultado = distribuirItemVenda(
+          item,
           Number(produto.saldo_fiscal || 0),
           Number(produto.saldo_nao_fiscal || 0)
         );
@@ -1035,14 +1037,12 @@ justificativa: ${justificativa.trim()}
           });
         }
 
-        const precoUnitario = Number(item.preco_unitario || 0);
-
         itensDistribuidos.push({
           produto_id: item.produto_id,
           quantidade_fiscal: resultado.quantidadeFiscal,
           quantidade_nao_fiscal: resultado.quantidadeNaoFiscal,
-          valor_fiscal: Number((resultado.quantidadeFiscal * precoUnitario).toFixed(2)),
-          valor_nao_fiscal: Number((resultado.quantidadeNaoFiscal * precoUnitario).toFixed(2))
+          valor_fiscal: resultado.valorFiscal,
+          valor_nao_fiscal: resultado.valorNaoFiscal
         });
       }
 
@@ -1239,8 +1239,8 @@ justificativa: ${justificativa.trim()}
           produtoMap[item.produto_id];
 
         const resultado =
-          distribuirQuantidadeVenda(
-            Number(item.quantidade || 0),
+          distribuirItemVenda(
+            item,
             Number(produto.saldo_fiscal || 0),
             Number(produto.saldo_nao_fiscal || 0)
           );
@@ -1265,20 +1265,10 @@ justificativa: ${justificativa.trim()}
             resultado.quantidadeNaoFiscal,
 
           valor_fiscal:
-            Number(
-              (
-                resultado.quantidadeFiscal *
-                Number(item.preco_unitario || 0)
-              ).toFixed(2)
-            ),
+            resultado.valorFiscal,
 
           valor_nao_fiscal:
-            Number(
-              (
-                resultado.quantidadeNaoFiscal *
-                Number(item.preco_unitario || 0)
-              ).toFixed(2)
-            )
+            resultado.valorNaoFiscal
         });
       }
 
@@ -1439,24 +1429,20 @@ justificativa: ${justificativa.trim()}
 
               const valorFiscal =
                 Number(
-                  (
-                    quantidadeFiscal *
-                    precoUnitario
-                  ).toFixed(2)
+                  (item.valor_fiscal || 0).toFixed(2)
                 );
 
               const valorNaoFiscal =
                 Number(
-                  (
-                    quantidadeNaoFiscal *
-                    precoUnitario
-                  ).toFixed(2)
+                  (item.valor_nao_fiscal || 0).toFixed(2)
                 );
 
+              const tipoVenda = normalizarTipoVendaItem(item);
+
               db.run(`
-                INSERT INTO vendas_itens (venda_id, produto_id, quantidade, preco_unitario, desconto_percentual, promocao_id, desconto_atacado, tipo_preco, subtotal, item_fiscal, quantidade_fiscal, quantidade_nao_fiscal, valor_fiscal, valor_nao_fiscal)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-              `, [vendaId, item.produto_id, item.quantidade, item.preco_unitario, item.desconto_percentual || 0, item.promocao_id || null, item.desconto_atacado || 0, item.tipo_preco || 'varejo', item.subtotal, itemFiscal, quantidadeFiscal, quantidadeNaoFiscal, valorFiscal, valorNaoFiscal], (itemErr) => {
+                INSERT INTO vendas_itens (venda_id, produto_id, quantidade, preco_unitario, desconto_percentual, promocao_id, desconto_atacado, tipo_preco, subtotal, item_fiscal, quantidade_fiscal, quantidade_nao_fiscal, valor_fiscal, valor_nao_fiscal, tipo_venda)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+              `, [vendaId, item.produto_id, item.quantidade, item.preco_unitario, item.desconto_percentual || 0, item.promocao_id || null, item.desconto_atacado || 0, item.tipo_preco || 'varejo', item.subtotal, itemFiscal, quantidadeFiscal, quantidadeNaoFiscal, valorFiscal, valorNaoFiscal, tipoVenda], (itemErr) => {
                 if (itemErr) {
                   db.run('ROLLBACK');
                   res.status(500).json({ error: itemErr.message });
@@ -1753,24 +1739,20 @@ justificativa: ${justificativa.trim()}
 
             const valorFiscal =
               Number(
-                (
-                  quantidadeFiscal *
-                  precoUnitario
-                ).toFixed(2)
+                (item.valor_fiscal || 0).toFixed(2)
               );
 
             const valorNaoFiscal =
               Number(
-                (
-                  quantidadeNaoFiscal *
-                  precoUnitario
-                ).toFixed(2)
+                (item.valor_nao_fiscal || 0).toFixed(2)
               );
 
+            const tipoVenda = normalizarTipoVendaItem(item);
+
             db.run(`
-              INSERT INTO vendas_itens (venda_id, produto_id, quantidade, preco_unitario, desconto_percentual, promocao_id, desconto_atacado, tipo_preco, subtotal, item_fiscal, quantidade_fiscal, quantidade_nao_fiscal, valor_fiscal, valor_nao_fiscal)
-              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            `, [vendaId, item.produto_id, item.quantidade, item.preco_unitario, item.desconto_percentual || 0, item.promocao_id || null, item.desconto_atacado || 0, item.tipo_preco || 'varejo', item.subtotal, itemFiscal, quantidadeFiscal, quantidadeNaoFiscal, valorFiscal, valorNaoFiscal], (itemErr) => {
+              INSERT INTO vendas_itens (venda_id, produto_id, quantidade, preco_unitario, desconto_percentual, promocao_id, desconto_atacado, tipo_preco, subtotal, item_fiscal, quantidade_fiscal, quantidade_nao_fiscal, valor_fiscal, valor_nao_fiscal, tipo_venda)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            `, [vendaId, item.produto_id, item.quantidade, item.preco_unitario, item.desconto_percentual || 0, item.promocao_id || null, item.desconto_atacado || 0, item.tipo_preco || 'varejo', item.subtotal, itemFiscal, quantidadeFiscal, quantidadeNaoFiscal, valorFiscal, valorNaoFiscal, tipoVenda], (itemErr) => {
               if (itemErr) {
                 db.run('ROLLBACK');
                 res.status(500).json({ error: itemErr.message });

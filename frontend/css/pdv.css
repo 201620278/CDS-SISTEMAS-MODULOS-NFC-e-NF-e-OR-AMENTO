@@ -403,6 +403,7 @@
   border: 1px solid #e5e7eb;
   z-index: 10050;
   overflow: hidden;
+  outline: none;
 }
 
 .pdv-calc-flutuante-header {
@@ -412,6 +413,13 @@
   padding: 10px 14px;
   background: #374151;
   color: #fff;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.pdv-calc-flutuante.pdv-calc-arrastando .pdv-calc-flutuante-header {
+  cursor: grabbing;
 }
 
 .pdv-calc-fechar {
@@ -421,6 +429,7 @@
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 .pdv-calc-flutuante .pdv-calculadora {

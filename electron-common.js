@@ -45,13 +45,14 @@ ipcMain.handle('listar-impressoras', async (event) => {
 });
 
 ipcMain.removeHandler('selecionar-pasta-backup');
-ipcMain.handle('selecionar-pasta-backup', async () => {
-  const result = await dialog.showOpenDialog({
-    properties: ['openDirectory'],
-    title: 'Selecione a pasta de backup'
-  });
-
-  return result.canceled ? null : result.filePaths[0];
+ipcMain.handle('selecionar-pasta-backup', async (event) => {
+  const { selecionarPastaBackup: abrirSeletorPasta } = require('./backend/services/electronDialogoService');
+  console.log('[IPC] selecionar-pasta-backup invocado');
+  const resultado = abrirSeletorPasta(event);
+  if (resultado.sucesso) {
+    return resultado.caminho;
+  }
+  return null;
 });
 
 ipcMain.removeHandler('rede-obter-modo-estacao');
@@ -287,14 +288,14 @@ function registrarHandlersIpc() {
 
   ipcMain.removeAllListeners('abrir-comprovante');
   ipcMain.on('abrir-comprovante', (event, html, options = {}) => {
-    const { deviceName, silent = false } = options;
+    const { deviceName, silent = false, manterAberto = false, titulo = 'DANFE NFC-e' } = options;
     const cupomWindow = new BrowserWindow({
       width: 380,
       height: 720,
-      title: 'DANFE NFC-e',
+      title: titulo,
       parent: mainWindow,
       modal: false,
-      show: !silent,
+      show: manterAberto || !silent,
       alwaysOnTop: true,
       autoHideMenuBar: true,
       webPreferences: {
@@ -304,7 +305,7 @@ function registrarHandlersIpc() {
       }
     });
 
-    const htmlFinal = html.replace('</head>', `
+    const estilosCupom = `
     <style>
       @page { size: 80mm auto; margin: 0; }
       html, body {
@@ -317,7 +318,11 @@ function registrarHandlersIpc() {
       img { display: block !important; margin: 8px auto !important; width: 180px !important; height: 180px !important; }
       table { width: 100% !important; border-collapse: collapse !important; }
     </style>
-  </head>`);
+  </head>`;
+
+    const htmlFinal = html.includes('</head>')
+      ? html.replace('</head>', estilosCupom)
+      : html;
 
     cupomWindow.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(htmlFinal)}`);
     cupomWindow.webContents.once('did-finish-load', async () => {
@@ -325,7 +330,9 @@ function registrarHandlersIpc() {
       const printOptions = { silent: true, printBackground: true, margins: { marginType: 'none' } };
       if (deviceName) printOptions.deviceName = deviceName;
       cupomWindow.webContents.print(printOptions, () => {
-        if (!cupomWindow.isDestroyed()) cupomWindow.close();
+        if (!manterAberto && !cupomWindow.isDestroyed()) {
+          cupomWindow.close();
+        }
       });
     });
   });
@@ -352,12 +359,13 @@ function registrarHandlersIpc() {
   });
 
   ipcMain.removeHandler('selecionar-pasta-backup');
-  ipcMain.handle('selecionar-pasta-backup', async () => {
-    const result = await dialog.showOpenDialog({
-      properties: ['openDirectory'],
-      title: 'Selecione a pasta de backup'
-    });
-    return result.canceled ? null : result.filePaths[0];
+  ipcMain.handle('selecionar-pasta-backup', async (event) => {
+    const { selecionarPastaBackup: abrirSeletorPasta } = require('./backend/services/electronDialogoService');
+    const resultado = abrirSeletorPasta(event);
+    if (resultado.sucesso) {
+      return resultado.caminho;
+    }
+    return null;
   });
 }
 
@@ -387,6 +395,7 @@ function criarMainWindow(tituloJanela, opcoes = {}) {
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
+      sandbox: false,
       preload: path.join(__dirname, 'preload.js'),
       additionalArguments: argumentosExtras
     }
@@ -394,6 +403,10 @@ function criarMainWindow(tituloJanela, opcoes = {}) {
 
   global.mainWindow = mainWindow;
   registrarHandlersIpc();
+
+  mainWindow.webContents.on('preload-error', (_event, preloadPath, error) => {
+    console.error('[ELECTRON] Erro no preload:', preloadPath, error?.message || error);
+  });
 
   mainWindow.webContents.on('did-finish-load', () => {
     injetarHostnameEstacao(mainWindow.webContents);

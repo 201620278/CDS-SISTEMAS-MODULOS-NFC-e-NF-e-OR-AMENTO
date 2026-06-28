@@ -53,15 +53,15 @@ ipcMain.handle('listar-impressoras', async (event) => {
 });
 
 ipcMain.removeHandler('selecionar-pasta-backup');
-ipcMain.handle('selecionar-pasta-backup', async () => {
-  const result = await dialog.showOpenDialog({
-    properties: ['openDirectory'],
-    title: 'Selecione a pasta de backup'
-  });
-
-  if (result.canceled) return null;
-
-  return result.filePaths[0];
+ipcMain.handle('selecionar-pasta-backup', async (event) => {
+  const { selecionarPastaBackup: abrirSeletorPasta } = require('./backend/services/electronDialogoService');
+  console.log('[IPC] selecionar-pasta-backup invocado');
+  const resultado = abrirSeletorPasta(event);
+  console.log('[IPC] selecionar-pasta-backup resultado:', resultado?.cancelado ? 'cancelado' : resultado?.caminho || resultado?.erro);
+  if (resultado.sucesso) {
+    return resultado.caminho;
+  }
+  return null;
 });
 
 ipcMain.removeHandler('rede-obter-modo-estacao');
@@ -365,12 +365,17 @@ function criarMainWindow(opcoes = {}) {
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
+      sandbox: false,
       preload: path.join(__dirname, 'preload.js'),
       additionalArguments: argumentosExtras
     }
   });
 
   global.mainWindow = mainWindow;
+
+  mainWindow.webContents.on('preload-error', (_event, preloadPath, error) => {
+    console.error('[ELECTRON] Erro no preload:', preloadPath, error?.message || error);
+  });
 
   console.log('[ELECTRON] mainWindow criada e definida como global.mainWindow');
 
@@ -422,15 +427,15 @@ function criarMainWindow(opcoes = {}) {
 
   ipcMain.removeAllListeners('abrir-comprovante');
   ipcMain.on('abrir-comprovante', (event, html, options = {}) => {
-    const { deviceName, silent = false } = options;
+    const { deviceName, silent = false, manterAberto = false, titulo = 'DANFE NFC-e' } = options;
 
     const cupomWindow = new BrowserWindow({
       width: 380,
       height: 720,
-      title: 'DANFE NFC-e',
+      title: titulo,
       parent: mainWindow,
       modal: false,
-      show: !silent,
+      show: manterAberto || !silent,
       alwaysOnTop: true,
       autoHideMenuBar: true,
       webPreferences: {
@@ -440,7 +445,7 @@ function criarMainWindow(opcoes = {}) {
       }
     });
 
-    const htmlFinal = html.replace('</head>', `
+    const estilosCupom = `
     <style>
       @page {
         size: 80mm auto;
@@ -485,7 +490,11 @@ function criarMainWindow(opcoes = {}) {
         word-break: break-word !important;
       }
     </style>
-  </head>`);
+  </head>`;
+
+    const htmlFinal = html.includes('</head>')
+      ? html.replace('</head>', estilosCupom)
+      : html;
 
     cupomWindow.loadURL(
       `data:text/html;charset=utf-8,${encodeURIComponent(htmlFinal)}`
@@ -540,7 +549,7 @@ function criarMainWindow(opcoes = {}) {
           console.error('[IMPRESSAO] Falha:', errorType);
         }
 
-        if (!cupomWindow.isDestroyed()) {
+        if (!manterAberto && !cupomWindow.isDestroyed()) {
           cupomWindow.close();
         }
       });

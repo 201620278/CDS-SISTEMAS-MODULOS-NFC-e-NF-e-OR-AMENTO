@@ -54,6 +54,7 @@ function normalizarProdutoResposta(produto, modoFiscal) {
 
   const base = {
     ...produto,
+    ...aplicarCamposVendaUnidadeResposta(produto),
     produto_fracionado: flagFracionado,
     preco_compra: precoCompra,
     saldo_fiscal: saldoFiscal,
@@ -88,6 +89,32 @@ function resolverFlagProdutoFracionado(body = {}) {
     return Number(body.produto_fracionado ?? body.vendido_por_peso ?? 0) ? 1 : 0;
   }
   return undefined;
+}
+
+function normalizarCamposVendaUnidade(valores = {}) {
+  const result = {};
+
+  if (valores.permite_venda_unidade !== undefined && valores.permite_venda_unidade !== null) {
+    result.permite_venda_unidade = Number(valores.permite_venda_unidade) === 1 ? 1 : 0;
+  }
+
+  if (valores.peso_medio_unidade !== undefined && valores.peso_medio_unidade !== null && valores.peso_medio_unidade !== '') {
+    result.peso_medio_unidade = Number(valores.peso_medio_unidade) || 0;
+  }
+
+  if (valores.preco_unidade !== undefined && valores.preco_unidade !== null && valores.preco_unidade !== '') {
+    result.preco_unidade = Number(valores.preco_unidade) || 0;
+  }
+
+  return result;
+}
+
+function aplicarCamposVendaUnidadeResposta(produto = {}) {
+  return {
+    permite_venda_unidade: Number(produto.permite_venda_unidade ?? 0) === 1 ? 1 : 0,
+    peso_medio_unidade: Number(produto.peso_medio_unidade ?? 0),
+    preco_unidade: Number(produto.preco_unidade ?? 0)
+  };
 }
 
 const CAMPOS_PRODUTO_IGNORADOS = new Set([
@@ -189,12 +216,12 @@ function buscarProdutoCompleto(produtoId, callback) {
           return callback(faixaErr);
         }
 
-        callback(null, {
+        callback(null, normalizarProdutoResposta({
           ...row,
           categoria: row.categoria_nome || '',
           subcategoria: row.subcategoria_nome || '',
           atacado_faixas: faixas || []
-        });
+        }, false));
       }
     );
   });
@@ -429,6 +456,9 @@ router.get('/consulta-pdv/buscar', (req, res) => {
       p.estoque_minimo,
       p.vendido_por_peso,
       COALESCE(p.produto_fracionado, p.vendido_por_peso, 0) AS produto_fracionado,
+      COALESCE(p.permite_venda_unidade, 0) AS permite_venda_unidade,
+      COALESCE(p.peso_medio_unidade, 0) AS peso_medio_unidade,
+      COALESCE(p.preco_unidade, 0) AS preco_unidade,
       CASE 
         WHEN promo.id IS NOT NULL THEN 1 
         ELSE 0 
@@ -1472,6 +1502,9 @@ router.post('/', (req, res) => {
     saldo_fiscal_inicial,
     saldo_nao_fiscal_inicial,
     item_fiscal,
+    permite_venda_unidade,
+    peso_medio_unidade,
+    preco_unidade,
     // Campos adicionais para lote inicial
     lote_inicial,
     data_fabricacao_inicial,
@@ -1501,6 +1534,14 @@ router.post('/', (req, res) => {
   }
 
   const itemFiscalGravar = resolverItemFiscalCadastro(req.body, saldoFiscalInicial, saldoNaoFiscalInicial);
+  const camposVendaUnidade = normalizarCamposVendaUnidade({
+    permite_venda_unidade,
+    peso_medio_unidade,
+    preco_unidade
+  });
+  const permiteVendaUnidade = camposVendaUnidade.permite_venda_unidade ?? 0;
+  const pesoMedioUnidade = camposVendaUnidade.peso_medio_unidade ?? 0;
+  const precoUnidade = camposVendaUnidade.preco_unidade ?? 0;
   console.log('[AUDIT PRODUTO POST] req.body.item_fiscal:', req.body.item_fiscal);
   console.log('[AUDIT PRODUTO POST] item_fiscal gravar INSERT:', itemFiscalGravar);
 
@@ -1514,9 +1555,10 @@ router.post('/', (req, res) => {
       controlar_validade,
       vendido_por_peso, produto_fracionado, peso_total_compra, valor_total_compra, custo_por_kg,
       venda_atacado,
-      saldo_fiscal, saldo_nao_fiscal, item_fiscal
+      saldo_fiscal, saldo_nao_fiscal, item_fiscal,
+      permite_venda_unidade, peso_medio_unidade, preco_unidade
     )
-    VALUES (${Array(30).fill('?').join(', ')})
+    VALUES (${Array(33).fill('?').join(', ')})
   `, [
     codigo, nome, categoria_id, subcategoria_id, unidade,
     preco_compra, lucro_percentual, preco_venda,
@@ -1532,7 +1574,10 @@ router.post('/', (req, res) => {
     venda_atacado ? 1 : 0,
     saldoFiscalInicial,
     saldoNaoFiscalInicial,
-    itemFiscalGravar
+    itemFiscalGravar,
+    permiteVendaUnidade,
+    pesoMedioUnidade,
+    precoUnidade
   ],
     function(err) {
       if (err) {
@@ -1712,6 +1757,8 @@ router.put('/:id', (req, res) => {
       bodyUpdates.produto_fracionado = flagFracionado;
       bodyUpdates.vendido_por_peso = flagFracionado;
     }
+
+    Object.assign(bodyUpdates, normalizarCamposVendaUnidade(bodyUpdates));
 
     Object.keys(bodyUpdates).forEach(key => {
       if (!CAMPOS_PRODUTO_IGNORADOS.has(key)) {
